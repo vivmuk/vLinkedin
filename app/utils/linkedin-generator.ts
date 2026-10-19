@@ -19,10 +19,13 @@ function chooseModel(modelSize?: "small" | "medium" | "large" | "creative") {
 }
 
 async function callVenice(messages: VeniceMessage[], model: string, maxTokens = 1200) {
+  if (typeof window !== "undefined" && window.getVeniceKey && !window.getVeniceKey()) {
+    if (window.openKeyModal) { window.openKeyModal(); throw new Error("Add your Venice API key (click the gear icon) to use AI generation."); }
+  }
   const res = await fetch("https://api.venice.ai/api/v1/chat/completions", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ntmhtbP2fr_pOQsmuLPuN_nm6lm2INWKiNcvrdEfEC`,
+      Authorization: `Bearer ${(typeof window !== "undefined" && window.getVeniceKey) ? (window.getVeniceKey() || "") : (typeof process !== "undefined" ? (process.env.VENICE_API_KEY || "") : "")}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
